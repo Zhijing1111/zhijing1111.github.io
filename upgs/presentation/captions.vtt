@@ -1,0 +1,424 @@
+WEBVTT
+
+00:00.350 --> 00:03.902
+We present UPGS, a method that
+reconstructs sharp,
+
+00:03.902 --> 00:07.454
+dynamic 3D scenes from a single blurry
+video.
+
+00:08.374 --> 00:12.961
+In 4D reconstruction, we capture how a 3D
+scene changes over time.
+
+00:13.381 --> 00:15.730
+In real-world footage, both the camera and
+
+00:15.730 --> 00:18.415
+the objects can move during a single
+exposure.
+
+00:18.775 --> 00:23.213
+That motion creates blur, making it harder
+to reconstruct the scene accurately.
+
+00:24.562 --> 00:27.592
+So how do we recover a sharp image from a
+blurry one?
+
+00:27.952 --> 00:29.991
+Let’s start by looking at how blur forms,
+
+00:29.991 --> 00:32.794
+and how we can model it when we render a
+scene.
+
+00:33.244 --> 00:36.999
+As long as the shutter is open, the sensor
+keeps collecting light.
+
+00:37.319 --> 00:40.328
+If the camera or an object moves during
+that exposure,
+
+00:40.328 --> 00:43.036
+the view changes from one instant to the
+next.
+
+00:43.416 --> 00:45.553
+The sensor combines all those slightly
+
+00:45.553 --> 00:48.046
+different views into a single blurry
+image.
+
+00:48.426 --> 00:51.754
+How can we approximate that continuous
+process in a renderer?
+
+00:52.074 --> 00:55.999
+We render a few sharp images at different
+moments during the exposure.
+
+00:56.279 --> 01:00.012
+Then we average them together to get the
+blurry frame you see on the right.
+
+01:02.062 --> 01:05.348
+Why is motion blur such a challenge for
+reconstruction?
+
+01:05.778 --> 01:08.103
+First, we need accurate camera poses.
+
+01:08.423 --> 01:11.164
+Tools like COLMAP estimate these poses
+
+01:11.164 --> 01:13.906
+by matching distinctive features across
+frames.
+
+01:14.336 --> 01:18.337
+Blur wipes out fine details, so those
+matches become less reliable,
+
+01:18.337 --> 01:21.248
+and our initial camera poses can be off.
+
+01:21.678 --> 01:24.467
+When we use those poses to learn the
+scene,
+
+01:24.467 --> 01:26.947
+the model may distort the geometry to
+compensate.
+
+01:27.347 --> 01:30.291
+We then use that geometry to refine the
+poses.
+
+01:30.621 --> 01:32.871
+With each round, errors in the scene
+
+01:32.871 --> 01:35.442
+and the camera poses can reinforce each
+other.
+
+01:36.392 --> 01:38.590
+The second challenge is ambiguity.
+
+01:38.990 --> 01:42.723
+A blurry frame averages several sharp
+views over the exposure.
+
+01:43.103 --> 01:46.030
+Different combinations of scene geometry
+and camera
+
+01:46.030 --> 01:49.375
+motion can produce almost exactly the same
+average.
+
+01:49.855 --> 01:53.098
+So even a perfect match to the blurry
+image doesn’t
+
+01:53.098 --> 01:56.340
+guarantee that we’ve recovered the right
+scene or camera path.
+
+01:57.590 --> 02:00.769
+Image deblurring has a long history in 2D
+vision.
+
+02:01.311 --> 02:05.599
+How have previous methods handled it in
+dynamic 3D reconstruction?
+
+02:06.140 --> 02:09.404
+A common approach is to split the problem
+into two steps.
+
+02:09.946 --> 02:12.719
+First, these methods look at the static
+background.
+
+02:13.261 --> 02:14.986
+Since the background stays still,
+
+02:14.986 --> 02:19.128
+its apparent motion gives us a way to
+estimate the camera trajectory.
+
+02:19.669 --> 02:23.211
+Then, given that trajectory, they turn to
+the moving foreground.
+
+02:23.752 --> 02:25.722
+They learn how the Gaussians that
+
+02:25.722 --> 02:28.019
+represent the foreground objects move over
+time.
+
+02:28.561 --> 02:33.147
+In other words, they solve for camera
+motion first, and object motion second.
+
+02:34.439 --> 02:36.359
+But what does the sensor actually see?
+
+02:36.901 --> 02:41.253
+During a single exposure, the camera and
+the object can move at the same time.
+
+02:41.794 --> 02:45.549
+Imagine filming someone walking while you
+pan the camera to follow them.
+
+02:46.091 --> 02:48.474
+How much of the blur comes from the
+camera,
+
+02:48.474 --> 02:50.592
+and how much comes from the person
+walking?
+
+02:51.134 --> 02:53.374
+The image only records their combined
+effect.
+
+02:53.374 --> 02:57.214
+It doesn’t tell us how to divide that
+effect between the two.
+
+02:57.755 --> 02:59.185
+That led us to a question.
+
+02:59.726 --> 03:02.932
+If we could describe both kinds of motion
+in the same way,
+
+03:02.932 --> 03:05.337
+would it be easier to model how they
+interact?
+
+03:06.629 --> 03:11.130
+That’s the idea behind UPGS. Let me walk
+you through the geometry.
+
+03:11.672 --> 03:13.368
+Let’s start with a simpler case,
+
+03:13.368 --> 03:16.194
+where the scene is static and only the
+camera moves.
+
+03:16.736 --> 03:18.551
+We’ll call the reference pose N,
+
+03:18.551 --> 03:21.877
+and the camera pose at one instant during
+the exposure, M.
+
+03:22.419 --> 03:25.704
+Moving the camera from N to M changes the
+view we render.
+
+03:26.246 --> 03:29.019
+Now, there’s a second way to produce that
+same view.
+
+03:29.561 --> 03:32.206
+We keep the camera fixed at the reference
+pose, N.
+
+03:32.748 --> 03:35.372
+Instead, we transform the Gaussians in the
+scene.
+
+03:35.914 --> 03:38.237
+Think of moving the camera to the right.
+
+03:38.237 --> 03:41.140
+From the camera’s perspective, the scene
+shifts to the left.
+
+03:41.682 --> 03:45.727
+We can express this change in viewpoint
+with a rigid transformation,
+
+03:45.727 --> 03:47.933
+computed from the two camera poses.
+
+03:48.474 --> 03:51.738
+The key is that these two ways of
+rendering give us the same view.
+
+03:52.280 --> 03:56.335
+For each Gaussian, we transform its center
+and rotate its covariance.
+
+03:56.335 --> 03:58.915
+Its color and opacity stay the same.
+
+03:59.456 --> 04:03.446
+This lets us express camera motion
+directly in terms of the Gaussians.
+
+04:03.987 --> 04:08.500
+Now we can describe camera motion and
+object motion in the same space,
+
+04:08.500 --> 04:11.625
+and optimize the scene and the camera
+poses together.
+
+04:12.916 --> 04:15.476
+So how do we make that optimization
+stable?
+
+04:16.018 --> 04:18.298
+We start with the blurry video and
+
+04:18.298 --> 04:20.903
+the initial camera poses from structure
+from motion.
+
+04:21.445 --> 04:24.538
+We then divide the optimization into three
+stages.
+
+04:25.080 --> 04:29.987
+In stage one, we hold the camera poses
+fixed and optimize only the Gaussians.
+
+04:30.528 --> 04:33.771
+This gives us an initial estimate of the
+scene geometry.
+
+04:34.313 --> 04:38.537
+In stage two, we freeze the scene and
+refine only the camera poses.
+
+04:39.078 --> 04:41.553
+The geometry we’ve just learned gives us
+
+04:41.553 --> 04:44.028
+a reference for correcting the camera
+trajectory.
+
+04:44.569 --> 04:49.348
+Finally, in stage three, we let both the
+scene and the poses update together.
+
+04:49.890 --> 04:54.306
+By now, each has a reasonable starting
+point, so they can adapt to one another.
+
+04:54.847 --> 04:57.066
+How do we decide when to switch stages?
+
+04:57.608 --> 05:01.426
+We use two adaptive gates, shown here on
+the optimization curve.
+
+05:01.968 --> 05:05.644
+We check whether progress in the current
+stage has leveled off,
+
+05:05.644 --> 05:09.989
+and whether updating the next set of
+parameters can reduce the remaining error.
+
+05:10.531 --> 05:13.646
+That way, we bring in each set of
+parameters when it can help.
+
+05:14.937 --> 05:19.289
+Let’s look at the results. This is the
+scene with the largest camera motion.
+
+05:19.831 --> 05:23.991
+On the left is the blurry input. On the
+right is our reconstruction.
+
+05:25.283 --> 05:27.715
+Look closely at the little doll in the
+background.
+
+05:28.256 --> 05:30.955
+Even with strong camera shake, you can
+still make
+
+05:30.955 --> 05:33.654
+out the fine details of the doll after
+deblurring.
+
+05:34.945 --> 05:36.737
+Now look at the woman as she moves.
+
+05:37.279 --> 05:40.657
+After deblurring, we can see her facial
+features more clearly,
+
+05:40.657 --> 05:43.359
+along with the fine folds in her clothing.
+
+05:44.651 --> 05:47.509
+Here’s a side-by-side comparison with the
+baselines.
+
+05:48.051 --> 05:51.363
+In the moving regions, we see a little
+less ghosting
+
+05:51.363 --> 05:55.006
+and less blending of details, particularly
+around the face and body.
+
+05:56.297 --> 05:58.846
+Our method also achieves a speedup of
+
+05:58.846 --> 06:01.759
+about one and a half times over
+Deblur4DGS.
+
+06:03.050 --> 06:06.090
+Here are a few more examples. You can
+compare our result
+
+06:06.090 --> 06:09.130
+in the fourth column with the ground truth
+on the right.
+
+06:33.050 --> 06:36.293
+To wrap up, UPGS represents camera motion
+
+06:36.293 --> 06:39.536
+as rigid transformations applied to the
+Gaussians.
+
+06:40.077 --> 06:44.301
+This lets us optimize camera pose and
+scene motion in one framework.
+
+06:44.843 --> 06:46.635
+We first learn the scene,
+
+06:46.635 --> 06:50.219
+then refine the camera poses, and finally
+optimize both together.
+
+06:50.761 --> 06:55.274
+From a single blurry video, we can recover
+a sharper dynamic scene,
+
+06:55.274 --> 06:57.907
+especially along the boundaries of moving
+objects.
+
+06:58.449 --> 07:01.670
+Thank you for listening. I’d be happy to
+take questions.

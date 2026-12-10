@@ -1,0 +1,63 @@
+.jam .jam-intro, .jam section, .jam .facts {
+  display: grid;
+  border-top: 1px solid var(--line);
+  gap: 6%;
+  padding: 48px 0;
+  grid-template-columns: 29% 1fr;
+}
+.jam .jam-intro {
+  grid-template-columns: 47% 47%;
+  align-items: center;
+  padding: clamp(40px, 5vw, 72px) 0;
+}
+.jam .post-title { font-size: clamp(48px, 6.2vw, 76px); }
+.jam .jam-intro p { font-size: 20px; line-height: 1.55; max-width: 38ch; }
+.jam .eyebrow, .jam .fact h2 {
+  font: 600 13px/1.5 ui-monospace, monospace;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--accent);
+}
+.jam .jam-intro img {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+  box-shadow: 8px 8px var(--shade);
+}
+.jam figcaption { margin: 20px 0 0; text-align: left; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.jam figcaption a { color: var(--bio-link); text-decoration: underline; text-underline-offset: 3px; }
+.jam .facts { grid-template-columns: 1fr 1.2fr .8fr; padding: 32px 0; }
+.jam h2 { border: 0; padding: 0; margin: 0 0 10px; }
+.jam .fact p { font-size: 16px; }
+.jam article strong { color: var(--ink); font-weight: 600; }
+.jam article p:last-child { margin-bottom: 0; }
+.jam article { padding-bottom: 0; }
+.jam ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.jam ol li {
+  counter-increment: step;
+  position: relative;
+  padding: 0 0 18px 48px;
+  color: var(--ink);
+}
+.jam ol li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  font: 600 14px/28px ui-monospace, monospace;
+  color: var(--accent);
+}
+.jam ol li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 27px;
+  bottom: 0;
+  border-left: 1px solid var(--bio-rule);
+}
+.jam .note { color: var(--bio-link); font: italic 20px/1.5 Georgia,serif; margin: 10px 0 0; }
+@media(max-width: 767px) {
+  .jam .jam-intro, .jam section, .jam .facts { grid-template-columns: 1fr; gap: 20px; padding: 32px 0; }
+  .jam .jam-intro p { font-size: 18px; }
+  .jam .fact h2 { margin-bottom: 4px; }
+  .jam section h2 { margin: 0; }
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UPGS: Unified Pose-aware Gaussian Splatting for Dynamic Scene Deblurring</title>
+<meta name="description" content="UPGS jointly optimizes camera poses and 3D Gaussians to reconstruct dynamic scenes from motion-blurred monocular video.">
+<link rel="stylesheet" href="style.css">
+<script src="page.js" defer></script>
+<script defer src="./presentation/upgs-player.js"></script>
+</head>
+<body>
+<header>
+<h1 class="publication-title">UPGS: Unified Pose-aware Gaussian Splatting <br>for Dynamic Scene Deblurring</h1>
+<div class="publication-authors"><a href="../">Zhijing Wu</a><sup>1</sup> &nbsp; <a href="https://longguangwang.github.io/">Longguang Wang</a><sup>2,*</sup></div>
+<div class="affiliations"><span><sup>1</sup>University of Cambridge</span> <span><sup>2</sup>Shenzhen Campus of Sun Yat-sen University</span></div>
+<div class="corresponding">* Corresponding author</div>
+<nav aria-label="Paper resources">
+<a href="https://arxiv.org/pdf/2509.00831"><svg viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 13h8M8 17h6"/></svg>Paper</a>
+<a href="https://arxiv.org/abs/2509.00831"><svg viewBox="0 0 24 24"><path d="m4 3 16 18M6 21 19 4M9 3l6 7"/></svg>arXiv</a>
+</nav>
+</header>
+<main>
+<section class="abstract">
+<h2>Abstract</h2>
+<p>Motion blur makes it difficult to reconstruct dynamic 3D scenes from a single video. When both the camera and objects move during an exposure, the resulting blur can distort camera pose estimates. Methods that fix these poses before fitting 3D Gaussians carry those errors into the reconstruction.</p>
+<p>We introduce <strong>UPGS</strong>, a framework that learns camera poses together with 3D Gaussian attributes. We model camera and object motion as per-Gaussian SE(3) transformations. Training proceeds in three stages. We first fit the scene with fixed camera poses, then refine the poses with the scene held fixed, and finally optimize both together. On Stereo Blur and BARD-GS, this approach improves reconstruction quality and camera pose accuracy.</p>
+</section>
+<section id="presentation" aria-labelledby="talk-title">
+<h2 id="talk-title">Presentation</h2>
+<upgs-talk></upgs-talk>
+</section>
+<section class="method"><h2>Method</h2>
+<a href="method.webp"><img loading="lazy" width="1932" height="1320" src="method.webp" alt="Three stages of scene and pose optimization, blur formation and per-Gaussian transformations."></a>
+</section>
+<section class="comparisons">
+<figure>
+<video id="comparison" controls muted loop playsinline preload="metadata" width="740" height="278" poster="01_Skating.jpg" src="01_Skating.mp4" aria-label="Skating comparison"></video>
+<figcaption class="scene-controls">
+<div class="scenes" role="group" aria-label="Select a scene">
+<button type="button" aria-controls="comparison" aria-pressed="true" data-file="01_Skating">Skating</button>
+<button type="button" aria-controls="comparison" aria-pressed="false" data-file="02_Street">Street</button>
+<button type="button" aria-controls="comparison" aria-pressed="false" class="bard" data-file="03_BARD-GS">Toy Car</button>
+</div>
+<div class="legend"><span>Stereo Blur Dataset</span><span class="bard">BARD-GS</span></div>
+</figcaption>
+<noscript><a href="02_Street.mp4">Street</a> · <a href="03_BARD-GS.mp4">Toy Car</a></noscript>
+</figure>
+</section>
+<section id="bibtex"><h2>BibTeX</h2><button type="button">Copy BibTeX</button>
+<pre><code>@article{wu2025upgs,
+  title={UPGS: Unified Pose-aware Gaussian Splatting for Dynamic Scene Deblurring},
+  author={Wu, Zhijing and Wang, Longguang},
+  journal={arXiv preprint arXiv:2509.00831},
+  year={2025},
+  url={https://arxiv.org/abs/2509.00831}
+}</code></pre></section>
+</main>
+<footer>Website adapted from <a href="https://guanjunwu.github.io/4dgs/">4DGS</a> and <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>. Modified website template licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</footer>
+</body></html>
