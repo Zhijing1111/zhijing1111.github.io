@@ -50,7 +50,7 @@ body.zw {
 .zw #navbar .nav-link { padding: 8px 12px; font-size: 15px; }
 .zw #navbar .active > .nav-link, .zw #navbar .nav-link:hover { background: none; color: var(--accent); }
 .zw #progress { display: none; }
-.zw a, .zw .more-authors { color: var(--accent); }
+.zw a, .zw .social .contact-icons a, .zw .more-authors { color: var(--accent); }
 .zw a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 4px; }
 .zw a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .zw article { padding-bottom: 38px; }
@@ -92,20 +92,7 @@ body.zw {
 .zw .bio .profile { width: 100%; margin: 0; }
 .zw figure { margin: 0; }
 .zw .profile img { border-radius: 8px !important; box-shadow: 8px 8px var(--shade) !important; }
-.zw .profile-links {
-  display: flex;
-  width: max-content;
-  align-items: center;
-  margin: 21px auto 0;
-  font-size: 15px;
-  font-weight: 600;
-}
-.zw .profile-links a { display: inline-flex; align-items: center; gap: 7px; line-height: 1.3; padding-block: 6px; }
-.zw .profile-links a + a { margin-left: 16px; padding-left: 16px; border-left: 1px solid var(--line); }
-.zw .profile-links i { color: inherit; font-size: 16px; }
-@media (max-width: 767px) {
-  .zw .profile-links { margin: 14px 0 0; }
-}
+.zw .profile .contact-icons { font-size: 24px; margin-top: 14px; text-align: center; }
 .zw h2 { border-top: 1px solid var(--line); padding-top: 42px; margin: 54px 0 28px; }
 .zw .bio + h2 { text-transform: capitalize; }
 .zw .news table, .zw .publications, .zw .publications ol.bibliography { margin: 0; padding: 0; }
@@ -168,8 +155,8 @@ body.zw {
   .zw > footer { display: block; }
   .zw footer > a { display: inline-block; margin-top: 14px; }
 }
-
-.zw .news table td a { color: var(--accent); }
+.zw .profile .social .contact-icons { justify-content: center; }
+.zw .social .contact-icons a i::before, .zw .news table td a { color: var(--accent); }
 .zw .post .post-title span, .zw .publications .periodical em { color: inherit; }
 .zw #navbar .navbar-nav { align-items: center; }
 @media (max-width: 575px) {
@@ -186,4 +173,3 @@ body.zw {
 }
 .zw .oral strong { font-weight: 700; color: inherit; }
 .zw #wu2024upgs .links { align-items: baseline; gap: 8px clamp(12px, 4vw, 24px); }
-.zw .profile-links .fa-github::before { content: "\f09b"; }
